@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for ra</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+
+body{
+overflow:hidden;
+background:linear-gradient(135deg,#ff9acb,#c084fc);
+height:100vh;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+transition:background 1s ease;
+}
+
+.screen{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+padding:20px;
+transition:opacity .8s ease;
+}
+
+.hidden{
+opacity:0;
+pointer-events:none;
+}
+
+.card{
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(12px);
+padding:40px;
+border-radius:20px;
+width:90%;
+max-width:420px;
+}
+
+input{
+padding:12px;
+border-radius:10px;
+border:none;
+margin-top:15px;
+width:100%;
+text-align:center;
+font-size:16px;
+}
+
+button{
+margin-top:15px;
+padding:12px 18px;
+border:none;
+border-radius:12px;
+background:white;
+color:#c084fc;
+font-weight:bold;
+cursor:pointer;
+transition:transform .2s ease;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+.big-text{
+font-size:28px;
+font-weight:600;
+}
+
+.small{
+font-size:14px;
+margin-top:10px;
+opacity:.9;
+}
+
+.terminal{
+background:black;
+color:#00ff88;
+font-family:monospace;
+padding:20px;
+width:100%;
+height:100%;
+}
+
+.slide{
+font-size:24px;
+max-width:600px;
+}
+
+.heart{
+position:absolute;
+color:white;
+animation:floatUp 6s linear infinite;
+opacity:.6;
+}
+
+@keyframes floatUp{
+0%{transform:translateY(100vh) scale(.5);}
+100%{transform:translateY(-10vh) scale(1.2);}
+}
+
+.love-bar{
+position:fixed;
+top:10px;
+right:10px;
+background:rgba(255,255,255,.2);
+padding:8px 12px;
+border-radius:20px;
+font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+<source src="assets/nothing-bruno-major.mp3" type="audio/mpeg">
+</audio>
+
+<div class="love-bar">love level: <span id="loveLevel">0</span>%</div>
+
+<!-- SCREEN 1 -->
+<div class="screen" id="screen1">
+<div class="card">
+<div class="big-text">i made something for you.</div>
+<div class="small">but you have to unlock it.</div>
+<input type="password" id="passwordInput" placeholder="enter password">
+<button onclick="checkPassword()">unlock</button>
+<button onclick="showClue()">clue</button>
+<div class="small" id="clueText"></div>
+</div>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen hidden" id="screen2">
+<div class="terminal" id="terminalText"></div>
+</div>
+
+<!-- SCREEN 3 -->
+<div class="screen hidden" id="screen3">
+<div class="big-text">do you love me?</div>
+<div style="margin-top:30px;">
+<button id="yesBtn" onclick="yesClick()">YES ❤️</button>
+<button id="noBtn" onmouseover="moveNo()" onclick="noClick()">NO 💔</button>
+</div>
+</div>
+
+<!-- SCREEN 4 -->
+<div class="screen hidden" id="screen4">
+<div class="slide" id="slideText"></div>
+<button onclick="nextSlide()">next</button>
+</div>
+
+<script>
+
+const PASSWORD="ra";
+let loveLevel=0;
+let slideIndex=0;
+
+const slides=[
+"you walked in like it was nothing. and somehow everything shifted.",
+"i blame you for the way my mood upgrades when you text.",
+"i pretend i’m chill but internally? chaos.",
+"you make normal feel cinematic."
+];
+
+function increaseLove(amount){
+loveLevel+=amount;
+if(loveLevel>100) loveLevel=100;
+document.getElementById("loveLevel").innerText=loveLevel;
+}
+
+function checkPassword(){
+const input=document.getElementById("passwordInput").value.toLowerCase();
+if(input===PASSWORD){
+switchScreen("screen1","screen2");
+startTerminal();
+}else{
+alert("wrong. it’s literally you.");
+}
+}
+
+function showClue(){
+document.getElementById("clueText").innerText="two letters. it’s literally your name.";
+}
+
+function switchScreen(current,next){
+document.getElementById(current).classList.add("hidden");
+document.getElementById(next).classList.remove("hidden");
+}
+
+function startTerminal(){
+const lines=[
+"> initializing emotional protocol...",
+"> scanning conversation history...",
+"> calculating smile frequency...",
+"> status: compromised.",
+"> reason: her.",
+"> access granted ❤️"
+];
+
+let i=0;
+let terminal=document.getElementById("terminalText");
+
+function typeLine(){
+if(i<lines.length){
+terminal.innerHTML+=lines[i]+"<br>";
+i++;
+setTimeout(typeLine,800);
+}else{
+document.getElementById("bgMusic").play().catch(()=>{});
+setTimeout(()=>{switchScreen("screen2","screen3");},1000);
+}
+}
+typeLine();
+}
+
+function moveNo(){
+const btn=document.getElementById("noBtn");
+btn.style.position="absolute";
+btn.style.left=Math.random()*70+"%";
+btn.style.top=Math.random()*70+"%";
+}
+
+function noClick(){
+alert("that’s illegal.");
+document.getElementById("noBtn").remove();
+}
+
+function yesClick(){
+increaseLove(30);
+switchScreen("screen3","screen4");
+showSlide();
+}
+
+function showSlide(){
+document.getElementById("slideText").innerText=slides[slideIndex];
+increaseLove(10);
+}
+
+function nextSlide(){
+slideIndex++;
+if(slideIndex<slides.length){
+showSlide();
+}else{
+finalScreen();
+}
+}
+
+function finalScreen(){
+document.body.innerHTML=`
+<div class="screen">
+<div class="big-text">okay.</div>
+<div class="big-text">i’ll say it.</div>
+<div class="big-text">i like you.</div>
+<div class="small">like… actually.</div>
+<div style="margin-top:20px;">happy valentine’s day.</div>
+</div>
+`;
+increaseLove(50);
+}
+
+function spawnHeart(){
+const heart=document.createElement("div");
+heart.classList.add("heart");
+heart.innerText="❤️";
+heart.style.left=Math.random()*100+"vw";
+heart.style.fontSize=Math.random()*20+10+"px";
+document.body.appendChild(heart);
+setTimeout(()=>heart.remove(),6000);
+}
+
+setInterval(spawnHeart,800);
+
+</script>
+
+</body>
+</html>
